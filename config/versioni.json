@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "apps": {
+    "com.pucalabs.goalfive": {"min_version": "", "block_below": ""}
+  }
+}

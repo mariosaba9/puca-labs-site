@@ -172,3 +172,6 @@ footer .fr a:hover,.fdc:hover{color:var(--lime)}
 @media (prefers-reduced-motion:reduce){
 .ola .ch{animation:ola 4.8s cubic-bezier(.3,.7,.3,1) calc(var(--i)*.11s + .6s) infinite!important}
 .rail-t{animation:rail calc(var(--n)*3.2s) linear infinite!important}.rail:hover .rail-t{animation-play-state:paused!important}}
+.stab.rare:not(.on){display:none}
+.card.shop .cb{padding-left:0}
+.card.shop .badge{white-space:nowrap}

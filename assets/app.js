@@ -89,7 +89,10 @@ function go(i){cur=(i+sl.length)%sl.length;
   sl.forEach(function(s,k){var on=k===cur;s.classList.toggle('on',on);s.setAttribute('aria-hidden',on?'false':'true')});
   tabs.forEach(function(b,k){b.classList.remove('on');if(k===cur){void b.offsetWidth;b.classList.add('on')}});
   sched()}
-function sched(){clearTimeout(tm);tm=setTimeout(function(){go(cur+1)},DUR)}
+var nn=sl.filter(function(s){return !s.hasAttribute('data-rare')}).length;
+// data-rare="30": in media 1 anta rara ogni 30 ante normali (utente 12/12/2026)
+function next(){var n=cur;for(var k=0;k<sl.length;k++){n=(n+1)%sl.length;var r=+sl[n].getAttribute('data-rare')||0;if(!r||Math.random()<Math.min(1,nn/r))return n}return cur}
+function sched(){clearTimeout(tm);tm=setTimeout(function(){go(next())},DUR)}
 tabs.forEach(function(b,k){b.addEventListener('click',function(){go(k)})});
 function pause(){clearTimeout(tm);sp.classList.add('paused')}
 function resume(){sp.classList.remove('paused');sched();var b=tabs[cur];b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}

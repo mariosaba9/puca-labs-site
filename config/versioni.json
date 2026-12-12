@@ -2,6 +2,6 @@
   "version": 1,
   "apps": {
     "com.pucalabs.goalfive": {"min_version": "", "block_below": ""},
-    "com.emergent.unicoapp.thylqm": {"min_version": "9.9.9", "block_below": ""}
+    "com.emergent.unicoapp.thylqm": {"min_version": "", "block_below": ""}
   }
 }

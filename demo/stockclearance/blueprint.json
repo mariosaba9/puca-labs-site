@@ -1,0 +1,55 @@
+{
+ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+ "landingPage": "/wp-admin/admin.php?page=stcm",
+ "preferredVersions": {
+  "php": "8.2",
+  "wp": "latest"
+ },
+ "features": {
+  "networking": true
+ },
+ "steps": [
+  {
+   "step": "login",
+   "username": "admin",
+   "password": "password"
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "woocommerce"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "setSiteOptions",
+   "options": {
+    "blogname": "Demo Store",
+    "permalink_structure": "/%postname%/",
+    "woocommerce_onboarding_profile": {
+     "skipped": true
+    },
+    "woocommerce_coming_soon": "no",
+    "woocommerce_store_pages_only": "no",
+    "woocommerce_currency": "USD"
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "url",
+    "url": "https://unico-game.com/demo/stockclearance/stock-clearance-manager.zip"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "runPHP",
+   "code": "<?php\n/* SAMPLE DATA for the public demo and the listing screenshots. Never shipped in the plugin. */\nrequire '/wordpress/wp-load.php';\nrequire_once ABSPATH . 'wp-admin/includes/image.php';\nflush_rewrite_rules();\nSTCM_Report::install();\n\nfunction stcm_demo_image( $kind, $rgb ) {\n\t$im = imagecreatetruecolor( 800, 800 );\n\timageantialias( $im, true );\n\timagefill( $im, 0, 0, imagecolorallocate( $im, 241, 239, 236 ) );\n\t$c = imagecolorallocate( $im, $rgb[0], $rgb[1], $rgb[2] );\n\t$w = imagecolorallocate( $im, 255, 255, 255 );\n\timagefilledellipse( $im, 400, 640, 460, 46, imagecolorallocate( $im, 222, 219, 214 ) );\n\tif ( 'sneaker' === $kind ) {\n\t\timagefilledpolygon( $im, array( 170, 560, 180, 360, 300, 340, 420, 450, 640, 500, 660, 560 ), $c );\n\t\timagefilledrectangle( $im, 165, 560, 665, 610, $w );\n\t} elseif ( 'backpack' === $kind ) {\n\t\timagefilledellipse( $im, 400, 260, 300, 220, $c );\n\t\timagefilledrectangle( $im, 250, 260, 550, 620, $c );\n\t\timagefilledrectangle( $im, 300, 440, 500, 570, $w );\n\t\timagefilledrectangle( $im, 310, 450, 490, 560, $c );\n\t} elseif ( 'beanie' === $kind ) {\n\t\timagefilledarc( $im, 400, 500, 420, 520, 180, 360, $c, IMG_ARC_PIE );\n\t\timagefilledrectangle( $im, 185, 495, 615, 590, $c );\n\t\timagefilledrectangle( $im, 185, 495, 615, 510, $w );\n\t\timagefilledellipse( $im, 400, 230, 110, 110, $c );\n\t} elseif ( 'mug' === $kind ) {\n\t\timagefilledellipse( $im, 540, 420, 200, 200, $c );\n\t\timagefilledellipse( $im, 540, 420, 100, 100, imagecolorallocate( $im, 241, 239, 236 ) );\n\t\timagefilledrectangle( $im, 240, 270, 540, 620, $c );\n\t\timagefilledrectangle( $im, 240, 320, 540, 345, $w );\n\t} elseif ( 'shirt' === $kind ) {\n\t\timagefilledpolygon( $im, array( 310, 200, 400, 250, 490, 200, 650, 290, 590, 390, 540, 360, 540, 620, 260, 620, 260, 360, 210, 390, 150, 290 ), $c );\n\t} else {\n\t\timagefilledrectangle( $im, 200, 370, 600, 390, $c );\n\t\timagefilledellipse( $im, 280, 430, 190, 170, $c );\n\t\timagefilledellipse( $im, 520, 430, 190, 170, $c );\n\t}\n\t$upload = wp_upload_dir();\n\t$file   = $upload['path'] . '/demo-' . $kind . '.png';\n\timagepng( $im, $file );\n\t$att = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => $kind, 'post_status' => 'inherit' ), $file );\n\twp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $file ) );\n\treturn $att;\n}\n\n/* name, price, cost, days since published, stock, drawing, colour, apply now */\n$items = array(\n\tarray( 'Leather Backpack', 89, 40, 130, 42, 'backpack', array( 139, 90, 60 ), true ),\n\tarray( 'Canvas Sneakers', 59, 24, 75, 64, 'sneaker', array( 52, 88, 140 ), true ),\n\tarray( 'Linen Shirt', 45, 20, 95, 38, 'shirt', array( 110, 150, 120 ), true ),\n\tarray( 'Wool Beanie', 19, 6, 210, 120, 'beanie', array( 176, 66, 66 ), true ),\n\tarray( 'Ceramic Mug', 14, 5, 64, 85, 'mug', array( 214, 160, 62 ), false ),\n\tarray( 'Sunglasses', 35, 30, 150, 23, 'glasses', array( 50, 50, 60 ), false ),\n);\n$ids = array();\nforeach ( $items as $i ) {\n\t$p = new WC_Product_Simple();\n\t$p->set_name( $i[0] );\n\t$p->set_regular_price( $i[1] );\n\t$p->set_date_created( time() - $i[3] * DAY_IN_SECONDS );\n\t$p->set_manage_stock( true );\n\t$p->set_stock_quantity( $i[4] );\n\t$p->set_image_id( stcm_demo_image( $i[5], $i[6] ) );\n\t$p->update_meta_data( '_stcm_cost', $i[2] );\n\t$p->save();\n\tif ( $i[7] ) {\n\t\t$ids[] = $p->get_id();\n\t}\n}\n\n$settings              = STCM_Settings::defaults();\n$settings['autopilot'] = 1;\nupdate_option( 'stcm_settings', $settings );\nforeach ( $ids as $id ) {\n\tSTCM_Engine::process( $id );\n}\n\n/* A few sample orders so the Report tab is not empty. */\nadd_filter( 'pre_wp_mail', '__return_true' );\nforeach ( array( array( 0, 2 ), array( 1, 1 ), array( 3, 3 ), array( 1, 2 ), array( 2, 1 ), array( 3, 4 ), array( 0, 1 ) ) as $o ) {\n\t$product = wc_get_product( $ids[ $o[0] ] );\n\t$order   = wc_create_order();\n\t$item    = new WC_Order_Item_Product();\n\t$item->set_product( $product );\n\t$item->set_quantity( $o[1] );\n\t$item->set_subtotal( $o[1] * $product->get_price() );\n\t$item->set_total( $o[1] * $product->get_price() );\n\tSTCM_Report::tag_item( $item, '', array( 'data' => $product ) );\n\t$order->add_item( $item );\n\t$order->calculate_totals();\n\t$order->save();\n\t$order->update_status( 'completed' );\n}\n\n$page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Clearance', 'post_content' => '[stcm_clearance columns=\"4\"]' ) );\nupdate_option( 'stcm_page_id', $page );\n"
+  }
+ ]
+}
